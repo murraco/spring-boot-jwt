@@ -19,7 +19,8 @@ public class OpenApiConfig {
         .info(new Info()
             .title("JSON Web Token Authentication API")
             .description(
-                "Sample JWT authentication service. Demo users: `admin` / `admin123456` and `client` / `client123456`. "
+                "Sample JWT authentication service. Demo users in the dev profile: "
+                    + "`admin` / `admin123456` and `client` / `client123456`. "
                     + "After sign-in, use **Authorize** and enter `Bearer <token>`.")
             .version("1.0.0")
             .license(new License().name("MIT License").url("http://opensource.org/licenses/MIT"))

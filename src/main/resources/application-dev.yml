@@ -1,4 +1,5 @@
-# Development profile: in-memory H2, default port
+# Development profile, active by default: in-memory H2 with its web console, the demo users
+# (created by DemoUsers) and a fallback signing secret.
 security:
   jwt:
     token:
