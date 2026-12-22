@@ -1,5 +1,6 @@
 package murraco.controller;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
@@ -29,6 +31,9 @@ class UserControllerTest {
   @Autowired
   private ObjectMapper objectMapper;
 
+  @Autowired
+  private ApplicationContext context;
+
   /** Signs in and returns the token pair as {accessToken, refreshToken, ...}. */
   private JsonNode signin() throws Exception {
     String body = mockMvc.perform(post("/users/signin")
@@ -43,6 +48,11 @@ class UserControllerTest {
 
   private String refreshBody(String refreshToken) throws Exception {
     return objectMapper.writeValueAsString(java.util.Map.of("refreshToken", refreshToken));
+  }
+
+  @Test
+  void openSessionInView_isOff() {
+    assertFalse(context.containsBean("openEntityManagerInViewInterceptor"));
   }
 
   @Test
