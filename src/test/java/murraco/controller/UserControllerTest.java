@@ -275,6 +275,18 @@ class UserControllerTest {
   }
 
   @Test
+  void signup_duplicateEmail_returns422() throws Exception {
+    String body = """
+        {"username":"other","email":"admin@email.com","password":"password12"}
+        """;
+    mockMvc.perform(post("/users/signup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(status().reason("Email is already in use"));
+  }
+
+  @Test
   void signup_ignoresRolesInTheRequest() throws Exception {
     String body = """
         {"username":"mallory","email":"mallory@example.com","password":"password12","appUserRoles":["ROLE_ADMIN"]}

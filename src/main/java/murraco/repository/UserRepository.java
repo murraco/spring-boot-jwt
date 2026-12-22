@@ -10,6 +10,8 @@ public interface UserRepository extends JpaRepository<AppUser, Integer> {
 
   boolean existsByUsername(String username);
 
+  boolean existsByEmail(String email);
+
   AppUser findByUsername(String username);
 
   @Transactional

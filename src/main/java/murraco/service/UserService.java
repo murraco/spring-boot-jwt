@@ -58,6 +58,9 @@ public class UserService {
     if (userRepository.existsByUsername(appUser.getUsername())) {
       throw new CustomException("Username is already in use", HttpStatus.UNPROCESSABLE_CONTENT);
     }
+    if (userRepository.existsByEmail(appUser.getEmail())) {
+      throw new CustomException("Email is already in use", HttpStatus.UNPROCESSABLE_CONTENT);
+    }
     appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
     userRepository.save(appUser);
     log.info("User signed up: {}", appUser.getUsername());
