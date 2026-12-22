@@ -3,8 +3,6 @@ package murraco.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -83,18 +81,6 @@ public class UserService {
     return appUser;
   }
 
-  public AppUser whoami(HttpServletRequest req) {
-    String token = jwtTokenProvider.resolveToken(req);
-    if (token == null) {
-      throw new CustomException("Missing or invalid Authorization header", HttpStatus.UNAUTHORIZED);
-    }
-    AppUser appUser = userRepository.findByUsername(jwtTokenProvider.getUsername(token));
-    if (appUser == null) {
-      throw new CustomException("The user doesn't exist", HttpStatus.NOT_FOUND);
-    }
-    return appUser;
-  }
-
   /**
    * Exchanges a refresh token for a fresh token pair. The presented refresh token is consumed:
    * a new one is returned and must replace it on the client.
@@ -102,10 +88,7 @@ public class UserService {
   public AuthResponseDTO refresh(String refreshToken) {
     RefreshTokenService.Rotation rotation = refreshTokenService.rotate(refreshToken);
 
-    AppUser appUser = userRepository.findByUsername(rotation.username());
-    if (appUser == null) {
-      throw new CustomException("The user doesn't exist", HttpStatus.NOT_FOUND);
-    }
+    AppUser appUser = search(rotation.username());
 
     String accessToken = jwtTokenProvider.createToken(appUser.getUsername(), appUser.getAppUserRoles());
     log.info("Refreshed tokens for user: {}", appUser.getUsername());

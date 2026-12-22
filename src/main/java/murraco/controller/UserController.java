@@ -1,6 +1,7 @@
 package murraco.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
+import java.security.Principal;
+
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
@@ -96,8 +97,8 @@ public class UserController {
       @ApiResponse(responseCode = "200", description = "The authenticated user's data"),
       @ApiResponse(responseCode = "401", description = "Missing, expired or invalid JWT token"),
       @ApiResponse(responseCode = "403", description = "Access denied")})
-  public UserResponseDTO whoami(HttpServletRequest req) {
-    return modelMapper.map(userService.whoami(req), UserResponseDTO.class);
+  public UserResponseDTO whoami(Principal principal) {
+    return modelMapper.map(userService.search(principal.getName()), UserResponseDTO.class);
   }
 
   @PostMapping("/refresh")
@@ -108,7 +109,7 @@ public class UserController {
       @ApiResponse(responseCode = "200", description = "New token pair issued"),
       @ApiResponse(responseCode = "400", description = "Missing or blank refresh token"),
       @ApiResponse(responseCode = "401", description = "Expired or invalid refresh token"),
-      @ApiResponse(responseCode = "404", description = "User no longer exists")})
+      @ApiResponse(responseCode = "404", description = "The user doesn't exist")})
   public AuthResponseDTO refresh(@RequestBody @Valid RefreshRequestDTO request) {
     return userService.refresh(request.getRefreshToken());
   }
