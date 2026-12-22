@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
@@ -77,8 +78,13 @@ public class JwtTokenProvider {
   }
 
   public Authentication getAuthentication(String token) {
-    UserDetails userDetails = myUserDetails.loadUserByUsername(getUsername(token));
-    return new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
+    try {
+      UserDetails userDetails = myUserDetails.loadUserByUsername(getUsername(token));
+      return new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
+    } catch (UsernameNotFoundException e) {
+      // The token outlived its user: the account was deleted before the token expired.
+      throw new CustomException("Expired or invalid JWT token", HttpStatus.UNAUTHORIZED);
+    }
   }
 
   public String getUsername(String token) {

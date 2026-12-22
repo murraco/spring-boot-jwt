@@ -343,6 +343,32 @@ class UserControllerTest {
   }
 
   @Test
+  void me_withTokenOfDeletedUser_returns401() throws Exception {
+    String body = """
+        {"username":"goner","email":"goner@example.com","password":"password12"}
+        """;
+    String response = mockMvc.perform(post("/users/signup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+    String goner = objectMapper.readTree(response).get("accessToken").asString();
+    String admin = signin().get("accessToken").asString();
+
+    mockMvc.perform(delete("/users/goner")
+            .header("Authorization", "Bearer " + admin))
+        .andExpect(status().isOk());
+
+    mockMvc.perform(get("/users/me")
+            .header("Authorization", "Bearer " + goner))
+        .andExpect(status().isUnauthorized())
+        .andExpect(status().reason("Expired or invalid JWT token"))
+        .andExpect(header().string("WWW-Authenticate", "Bearer"));
+  }
+
+  @Test
   void me_withMalformedToken_returns401WithBearerChallenge() throws Exception {
     mockMvc.perform(get("/users/me")
             .header("Authorization", "Bearer not-a-valid-jwt"))
