@@ -7,14 +7,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -48,8 +48,8 @@ class UserControllerTest {
   @Test
   void signin_withValidCredentials_returnsTokenPair() throws Exception {
     JsonNode tokens = signin();
-    assertTrue(tokens.get("accessToken").asText().length() > 20, "Expected a JWT access token");
-    assertTrue(tokens.get("refreshToken").asText().length() > 20, "Expected a refresh token");
+    assertTrue(tokens.get("accessToken").asString().length() > 20, "Expected a JWT access token");
+    assertTrue(tokens.get("refreshToken").asString().length() > 20, "Expected a refresh token");
     assertTrue(tokens.get("expiresIn").asLong() > 0, "Expected a positive access token lifetime");
   }
 
@@ -61,7 +61,7 @@ class UserControllerTest {
 
   @Test
   void me_withValidToken_returnsUserData() throws Exception {
-    String accessToken = signin().get("accessToken").asText();
+    String accessToken = signin().get("accessToken").asString();
 
     mockMvc.perform(get("/users/me")
             .header("Authorization", "Bearer " + accessToken))
@@ -74,7 +74,7 @@ class UserControllerTest {
   @Test
   void refresh_withValidRefreshToken_returnsNewPair() throws Exception {
     JsonNode tokens = signin();
-    String refreshToken = tokens.get("refreshToken").asText();
+    String refreshToken = tokens.get("refreshToken").asString();
 
     String body = mockMvc.perform(post("/users/refresh")
             .contentType(MediaType.APPLICATION_JSON)
@@ -85,12 +85,12 @@ class UserControllerTest {
         .getContentAsString();
 
     JsonNode refreshed = objectMapper.readTree(body);
-    assertTrue(refreshed.get("accessToken").asText().length() > 20, "Expected a new access token");
-    assertNotEquals(refreshToken, refreshed.get("refreshToken").asText(), "Refresh token should rotate");
+    assertTrue(refreshed.get("accessToken").asString().length() > 20, "Expected a new access token");
+    assertNotEquals(refreshToken, refreshed.get("refreshToken").asString(), "Refresh token should rotate");
 
     // The new access token must actually work.
     mockMvc.perform(get("/users/me")
-            .header("Authorization", "Bearer " + refreshed.get("accessToken").asText()))
+            .header("Authorization", "Bearer " + refreshed.get("accessToken").asString()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.username").value(ADMIN_USER));
   }
@@ -98,7 +98,7 @@ class UserControllerTest {
   @Test
   void refresh_worksWithoutAccessToken() throws Exception {
     // The whole point of a refresh token: it works when the access token is expired or bogus.
-    String refreshToken = signin().get("refreshToken").asText();
+    String refreshToken = signin().get("refreshToken").asString();
 
     mockMvc.perform(post("/users/refresh")
             .header("Authorization", "Bearer expired-and-invalid")
@@ -109,7 +109,7 @@ class UserControllerTest {
 
   @Test
   void refresh_reusingRotatedToken_returns401() throws Exception {
-    String refreshToken = signin().get("refreshToken").asText();
+    String refreshToken = signin().get("refreshToken").asString();
 
     mockMvc.perform(post("/users/refresh")
             .contentType(MediaType.APPLICATION_JSON)
@@ -125,7 +125,7 @@ class UserControllerTest {
 
   @Test
   void refresh_afterReuseDetection_revokesRemainingTokens() throws Exception {
-    String refreshToken = signin().get("refreshToken").asText();
+    String refreshToken = signin().get("refreshToken").asString();
 
     String body = mockMvc.perform(post("/users/refresh")
             .contentType(MediaType.APPLICATION_JSON)
@@ -134,7 +134,7 @@ class UserControllerTest {
         .andReturn()
         .getResponse()
         .getContentAsString();
-    String rotated = objectMapper.readTree(body).get("refreshToken").asText();
+    String rotated = objectMapper.readTree(body).get("refreshToken").asString();
 
     // Replaying the consumed token signals theft, which invalidates the whole family.
     mockMvc.perform(post("/users/refresh")
@@ -166,7 +166,7 @@ class UserControllerTest {
 
   @Test
   void logout_revokesRefreshToken() throws Exception {
-    String refreshToken = signin().get("refreshToken").asText();
+    String refreshToken = signin().get("refreshToken").asString();
 
     mockMvc.perform(post("/users/logout")
             .contentType(MediaType.APPLICATION_JSON)
@@ -201,8 +201,8 @@ class UserControllerTest {
         .getContentAsString();
 
     JsonNode tokens = objectMapper.readTree(response);
-    assertTrue(tokens.get("accessToken").asText().length() > 20, "Expected a JWT access token");
-    assertTrue(tokens.get("refreshToken").asText().length() > 20, "Expected a refresh token");
+    assertTrue(tokens.get("accessToken").asString().length() > 20, "Expected a JWT access token");
+    assertTrue(tokens.get("refreshToken").asString().length() > 20, "Expected a refresh token");
   }
 
   @Test
@@ -213,7 +213,7 @@ class UserControllerTest {
     mockMvc.perform(post("/users/signup")
             .contentType(MediaType.APPLICATION_JSON)
             .content(body))
-        .andExpect(status().isUnprocessableEntity());
+        .andExpect(status().isUnprocessableContent());
   }
 
   @Test

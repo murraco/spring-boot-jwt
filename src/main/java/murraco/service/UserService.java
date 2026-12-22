@@ -38,7 +38,7 @@ public class UserService {
       log.info("User signed in: {}", username);
       return issueTokens(userRepository.findByUsername(username));
     } catch (AuthenticationException e) {
-      throw new CustomException("Invalid username/password supplied", HttpStatus.UNPROCESSABLE_ENTITY);
+      throw new CustomException("Invalid username/password supplied", HttpStatus.UNPROCESSABLE_CONTENT);
     }
   }
 
@@ -50,7 +50,7 @@ public class UserService {
   /** Persists a new user without issuing tokens, e.g. when seeding demo accounts on startup. */
   public AppUser register(AppUser appUser) {
     if (userRepository.existsByUsername(appUser.getUsername())) {
-      throw new CustomException("Username is already in use", HttpStatus.UNPROCESSABLE_ENTITY);
+      throw new CustomException("Username is already in use", HttpStatus.UNPROCESSABLE_CONTENT);
     }
     appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
     userRepository.save(appUser);
