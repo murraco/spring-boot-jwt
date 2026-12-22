@@ -60,6 +60,11 @@ class UserControllerTest {
   }
 
   @Test
+  void devProfile_registersH2Console() {
+    assertTrue(context.containsBean("h2Console"));
+  }
+
+  @Test
   void signin_withValidCredentials_returnsTokenPair() throws Exception {
     JsonNode tokens = signin();
     assertTrue(tokens.get("accessToken").asString().length() > 20, "Expected a JWT access token");
