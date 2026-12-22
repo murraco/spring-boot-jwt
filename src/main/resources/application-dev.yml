@@ -14,21 +14,12 @@ spring:
     # url: jdbc:mysql://localhost:3306/user_db
     username: root
     password: root
-  tomcat:
-    max-wait: 20000
-    max-active: 50
-    max-idle: 20
-    min-idle: 15
   jpa:
     hibernate:
       ddl-auto: create-drop
     properties:
       hibernate:
-        # dialect auto-detected for H2; for MySQL uncomment:
-        # dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
-        id:
-          new_generator_mappings: false
 
 server:
   port: 8080
