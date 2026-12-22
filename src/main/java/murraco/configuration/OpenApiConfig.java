@@ -24,7 +24,7 @@ public class OpenApiConfig {
                     + "After sign-in, use **Authorize** and enter `Bearer <token>`.")
             .version("1.0.0")
             .license(new License().name("MIT License").url("http://opensource.org/licenses/MIT"))
-            .contact(new Contact().email("mauriurraco@gmail.com")))
+            .contact(new Contact().name("Mauricio Urraco").url("https://github.com/murraco")))
         .components(new Components()
             .addSecuritySchemes("bearerAuth",
                 new SecurityScheme()
