@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import murraco.model.AppUserRole;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -56,8 +57,13 @@ public class JwtTokenProvider {
           ? InvalidSigningSecretException.blank()
           : InvalidSigningSecretException.missing();
     }
+    // The key is derived from the UTF-8 bytes of the secret, so those are the bytes to count.
+    byte[] secret = secretKey.getBytes(StandardCharsets.UTF_8);
+    if (secret.length < InvalidSigningSecretException.MIN_BYTES && !environment.acceptsProfiles(Profiles.of("dev"))) {
+      throw InvalidSigningSecretException.tooShort(secret.length);
+    }
     try {
-      byte[] keyBytes = MessageDigest.getInstance("SHA-256").digest(secretKey.getBytes(StandardCharsets.UTF_8));
+      byte[] keyBytes = MessageDigest.getInstance("SHA-256").digest(secret);
       signingKey = Keys.hmacShaKeyFor(keyBytes);
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException("SHA-256 not available", e);

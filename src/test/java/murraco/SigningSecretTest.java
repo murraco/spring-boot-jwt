@@ -17,6 +17,8 @@ import org.springframework.core.env.StandardEnvironment;
 class SigningSecretTest {
 
   private static final String ANY_PORT = "--server.port=0";
+  private static final String BLANK_SECRET = "JWT_SECRET is set but empty or blank";
+  private static final String SECRET_ADVICE = "Set JWT_SECRET to a random value of at least 32 bytes";
 
   @Test
   void startup_outsideDevWithoutSecret_fails(CapturedOutput output) {
@@ -26,21 +28,37 @@ class SigningSecretTest {
         .getEnvironment().getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
     app.addInitializers(withoutMachineEnvironment);
 
-    assertStartupFails(app, output, "the dev profile is not active", "Set the JWT_SECRET environment variable",
+    assertStartupFails(app, output, "the dev profile is not active",
+        "Set the JWT_SECRET environment variable to a random value of at least 32 bytes",
         "--spring.profiles.active=prod", ANY_PORT);
   }
 
   @Test
   void startup_outsideDevWithBlankSecret_fails(CapturedOutput output) {
     // Command-line arguments outrank the environment, so a JWT_SECRET set on the machine does not leak in.
-    assertStartupFails(new SpringApplication(JwtAuthServiceApp.class), output, "JWT_SECRET is set but empty or blank",
-        "Set JWT_SECRET to a long random value", "--spring.profiles.active=prod", "--JWT_SECRET=", ANY_PORT);
+    assertStartupFails(new SpringApplication(JwtAuthServiceApp.class), output, BLANK_SECRET, SECRET_ADVICE,
+        "--spring.profiles.active=prod", "--JWT_SECRET=", ANY_PORT);
   }
 
   @Test
   void startup_inDevWithBlankSecret_fails(CapturedOutput output) {
-    assertStartupFails(new SpringApplication(JwtAuthServiceApp.class), output, "JWT_SECRET is set but empty or blank",
-        "Set JWT_SECRET to a long random value", "--spring.profiles.active=dev", "--JWT_SECRET=", ANY_PORT);
+    assertStartupFails(new SpringApplication(JwtAuthServiceApp.class), output, BLANK_SECRET, SECRET_ADVICE,
+        "--spring.profiles.active=dev", "--JWT_SECRET=", ANY_PORT);
+  }
+
+  @Test
+  void startup_outsideDevWithShortSecret_fails(CapturedOutput output) {
+    assertStartupFails(new SpringApplication(JwtAuthServiceApp.class), output, "is 31 bytes long", SECRET_ADVICE,
+        "--spring.profiles.active=prod", "--JWT_SECRET=" + "a".repeat(31), ANY_PORT);
+  }
+
+  @Test
+  void startup_outsideDevCountsTheSecretInBytes() {
+    // Sixteen two-byte characters (\u00e9) are 32 bytes.
+    try (ConfigurableApplicationContext context = new SpringApplication(JwtAuthServiceApp.class).run(
+        "--spring.profiles.active=prod", "--JWT_SECRET=" + "\u00e9".repeat(16), ANY_PORT)) {
+      assertTrue(context.isRunning());
+    }
   }
 
   private static void assertStartupFails(SpringApplication app, CapturedOutput output, String expectedCause,
