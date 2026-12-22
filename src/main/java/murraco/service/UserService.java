@@ -68,6 +68,9 @@ public class UserService {
   }
 
   public void delete(String username) {
+    if (!userRepository.existsByUsername(username)) {
+      throw new CustomException("The user doesn't exist", HttpStatus.NOT_FOUND);
+    }
     refreshTokenService.deleteAllForUser(username);
     userRepository.deleteByUsername(username);
   }

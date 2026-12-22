@@ -355,6 +355,16 @@ class UserControllerTest {
   }
 
   @Test
+  void delete_unknownUser_returns404() throws Exception {
+    String admin = signin().get("accessToken").asString();
+
+    mockMvc.perform(delete("/users/nobody")
+            .header("Authorization", "Bearer " + admin))
+        .andExpect(status().isNotFound())
+        .andExpect(status().reason("The user doesn't exist"));
+  }
+
+  @Test
   void me_withTokenOfDeletedUser_returns401() throws Exception {
     String body = """
         {"username":"goner","email":"goner@example.com","password":"password12"}
