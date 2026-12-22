@@ -42,7 +42,8 @@ public class UserController {
   @PostMapping("/signin")
   @Operation(summary = "Authenticates user and returns an access/refresh token pair")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
+      @ApiResponse(responseCode = "200", description = "Token pair issued"),
+      @ApiResponse(responseCode = "400", description = "Missing username or password"),
       @ApiResponse(responseCode = "422", description = "Invalid username/password supplied")})
   public AuthResponseDTO login(
       @Parameter(description = "Username") @RequestParam String username,
@@ -53,9 +54,9 @@ public class UserController {
   @PostMapping("/signup")
   @Operation(summary = "Creates user and returns an access/refresh token pair")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
-      @ApiResponse(responseCode = "403", description = "Access denied"),
-      @ApiResponse(responseCode = "422", description = "Username is already in use")})
+      @ApiResponse(responseCode = "200", description = "User created and token pair issued"),
+      @ApiResponse(responseCode = "400", description = "Invalid or malformed user data"),
+      @ApiResponse(responseCode = "422", description = "Username or email is already in use")})
   public AuthResponseDTO signup(@Parameter(description = "Signup User") @RequestBody @Valid UserDataDTO user) {
     return userService.signup(modelMapper.map(user, AppUser.class));
   }
@@ -65,10 +66,10 @@ public class UserController {
   @Operation(summary = "Deletes user by username")
   @SecurityRequirement(name = "bearerAuth")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
+      @ApiResponse(responseCode = "200", description = "User deleted; the response is the username"),
+      @ApiResponse(responseCode = "401", description = "Missing, expired or invalid JWT token"),
       @ApiResponse(responseCode = "403", description = "Access denied"),
-      @ApiResponse(responseCode = "404", description = "The user doesn't exist"),
-      @ApiResponse(responseCode = "401", description = "Expired or invalid JWT token")})
+      @ApiResponse(responseCode = "404", description = "The user doesn't exist")})
   public String delete(@Parameter(description = "Username") @PathVariable String username) {
     userService.delete(username);
     return username;
@@ -79,10 +80,10 @@ public class UserController {
   @Operation(summary = "Returns user by username")
   @SecurityRequirement(name = "bearerAuth")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
+      @ApiResponse(responseCode = "200", description = "The user's data"),
+      @ApiResponse(responseCode = "401", description = "Missing, expired or invalid JWT token"),
       @ApiResponse(responseCode = "403", description = "Access denied"),
-      @ApiResponse(responseCode = "404", description = "The user doesn't exist"),
-      @ApiResponse(responseCode = "401", description = "Expired or invalid JWT token")})
+      @ApiResponse(responseCode = "404", description = "The user doesn't exist")})
   public UserResponseDTO search(@Parameter(description = "Username") @PathVariable String username) {
     return modelMapper.map(userService.search(username), UserResponseDTO.class);
   }
@@ -92,9 +93,9 @@ public class UserController {
   @Operation(summary = "Returns the authenticated user's data")
   @SecurityRequirement(name = "bearerAuth")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
-      @ApiResponse(responseCode = "403", description = "Access denied"),
-      @ApiResponse(responseCode = "401", description = "Expired or invalid JWT token")})
+      @ApiResponse(responseCode = "200", description = "The authenticated user's data"),
+      @ApiResponse(responseCode = "401", description = "Missing, expired or invalid JWT token"),
+      @ApiResponse(responseCode = "403", description = "Access denied")})
   public UserResponseDTO whoami(HttpServletRequest req) {
     return modelMapper.map(userService.whoami(req), UserResponseDTO.class);
   }
@@ -105,7 +106,7 @@ public class UserController {
           + "The presented refresh token is consumed and replaced by the one in the response.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "New token pair issued"),
-      @ApiResponse(responseCode = "400", description = "Something went wrong"),
+      @ApiResponse(responseCode = "400", description = "Missing or blank refresh token"),
       @ApiResponse(responseCode = "401", description = "Expired or invalid refresh token"),
       @ApiResponse(responseCode = "404", description = "User no longer exists")})
   public AuthResponseDTO refresh(@RequestBody @Valid RefreshRequestDTO request) {
@@ -118,7 +119,7 @@ public class UserController {
           + "access token stays valid until it expires.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "204", description = "Refresh token revoked"),
-      @ApiResponse(responseCode = "400", description = "Something went wrong")})
+      @ApiResponse(responseCode = "400", description = "Missing or blank refresh token")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void logout(@RequestBody @Valid RefreshRequestDTO request) {
     userService.logout(request.getRefreshToken());
