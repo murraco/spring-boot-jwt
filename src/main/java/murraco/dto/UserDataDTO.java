@@ -1,14 +1,11 @@
 package murraco.dto;
 
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import murraco.model.AppUserRole;
 
 @Data
 @NoArgsConstructor
@@ -28,8 +25,5 @@ public class UserDataDTO {
   @NotBlank
   @Size(min = 8, message = "Minimum password length: 8 characters")
   private String password;
-
-  @Schema
-  private List<AppUserRole> appUserRoles;
 
 }

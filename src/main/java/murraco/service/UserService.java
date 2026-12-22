@@ -1,5 +1,8 @@
 package murraco.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +16,7 @@ import org.springframework.stereotype.Service;
 import murraco.dto.AuthResponseDTO;
 import murraco.exception.CustomException;
 import murraco.model.AppUser;
+import murraco.model.AppUserRole;
 import murraco.repository.UserRepository;
 import murraco.security.JwtTokenProvider;
 import org.slf4j.Logger;
@@ -43,6 +47,8 @@ public class UserService {
   }
 
   public AuthResponseDTO signup(AppUser appUser) {
+    // Roles never come from the request, or anyone could sign up as an admin.
+    appUser.setAppUserRoles(new ArrayList<>(List.of(AppUserRole.ROLE_CLIENT)));
     AppUser created = register(appUser);
     return issueTokens(created);
   }

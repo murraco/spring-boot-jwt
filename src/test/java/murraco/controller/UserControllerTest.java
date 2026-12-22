@@ -1,5 +1,6 @@
 package murraco.controller;
 
+import static org.hamcrest.Matchers.contains;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -200,7 +201,7 @@ class UserControllerTest {
   @Test
   void signup_returnsTokenPair() throws Exception {
     String body = """
-        {"username":"newuser","email":"newuser@example.com","password":"password12","appUserRoles":["ROLE_CLIENT"]}
+        {"username":"newuser","email":"newuser@example.com","password":"password12"}
         """;
     String response = mockMvc.perform(post("/users/signup")
             .contentType(MediaType.APPLICATION_JSON)
@@ -218,12 +219,36 @@ class UserControllerTest {
   @Test
   void signup_duplicateUsername_returns422() throws Exception {
     String body = """
-        {"username":"admin","email":"other@example.com","password":"password12","appUserRoles":["ROLE_CLIENT"]}
+        {"username":"admin","email":"other@example.com","password":"password12"}
         """;
     mockMvc.perform(post("/users/signup")
             .contentType(MediaType.APPLICATION_JSON)
             .content(body))
         .andExpect(status().isUnprocessableContent());
+  }
+
+  @Test
+  void signup_ignoresRolesInTheRequest() throws Exception {
+    String body = """
+        {"username":"mallory","email":"mallory@example.com","password":"password12","appUserRoles":["ROLE_ADMIN"]}
+        """;
+    String response = mockMvc.perform(post("/users/signup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+    String accessToken = objectMapper.readTree(response).get("accessToken").asString();
+
+    mockMvc.perform(get("/users/me")
+            .header("Authorization", "Bearer " + accessToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.appUserRoles", contains("ROLE_CLIENT")));
+
+    mockMvc.perform(get("/users/admin")
+            .header("Authorization", "Bearer " + accessToken))
+        .andExpect(status().isForbidden());
   }
 
   @Test
