@@ -8,6 +8,7 @@
 	<packaging>jar</packaging>
 
 	<name>spring-boot-jwt</name>
+	<description>Spring Boot authentication service with short-lived JWT access tokens and rotating refresh tokens</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
