@@ -21,7 +21,7 @@ public class OpenApiConfig {
             .description(
                 "Sample JWT authentication service. Demo users in the dev profile: "
                     + "`admin` / `admin123456` and `client` / `client123456`. "
-                    + "After sign-in, use **Authorize** and enter `Bearer <token>`.")
+                    + "After sign-in, select **Authorize** and paste the access token without the `Bearer` prefix.")
             .version("1.0.0")
             .license(new License().name("MIT License").url("http://opensource.org/licenses/MIT"))
             .contact(new Contact().name("Mauricio Urraco").url("https://github.com/murraco")))
