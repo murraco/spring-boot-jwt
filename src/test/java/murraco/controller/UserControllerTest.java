@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -295,6 +296,50 @@ class UserControllerTest {
     mockMvc.perform(get("/users/admin")
             .header("Authorization", "Bearer " + accessToken))
         .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void signup_withGetAndWithoutToken_returns401WithBearerChallenge() throws Exception {
+    mockMvc.perform(get("/users/signup"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().string("WWW-Authenticate", "Bearer"));
+  }
+
+  @Test
+  void signup_withDeleteAndWithoutToken_returns401WithBearerChallenge() throws Exception {
+    mockMvc.perform(delete("/users/signup"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().string("WWW-Authenticate", "Bearer"));
+  }
+
+  @Test
+  void signin_withGetAndClientToken_returns403() throws Exception {
+    String body = """
+        {"username":"plainclient","email":"plainclient@example.com","password":"password12"}
+        """;
+    String response = mockMvc.perform(post("/users/signup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+    String clientToken = objectMapper.readTree(response).get("accessToken").asString();
+
+    // GET /users/signin is GET /users/{username}, which is admin only
+    mockMvc.perform(get("/users/signin")
+            .header("Authorization", "Bearer " + clientToken))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void signin_withGetAndAdminToken_returns404() throws Exception {
+    String adminToken = signin().get("accessToken").asString();
+
+    mockMvc.perform(get("/users/signin")
+            .header("Authorization", "Bearer " + adminToken))
+        .andExpect(status().isNotFound())
+        .andExpect(status().reason("The user doesn't exist"));
   }
 
   @Test

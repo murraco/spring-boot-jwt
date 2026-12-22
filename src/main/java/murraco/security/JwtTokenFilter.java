@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -22,8 +23,8 @@ public class JwtTokenFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(JwtTokenFilter.class);
 
   /**
-   * Endpoints that authenticate by other means and must stay reachable with an expired access
-   * token — refreshing is exactly what a client does once its access token is no longer valid, and
+   * POST endpoints that authenticate by other means and must stay reachable with an expired access
+   * token: refreshing is what a client does once its access token is no longer valid, and
    * clients routinely keep sending the stale Authorization header while doing so.
    */
   private static final Set<String> UNAUTHENTICATED_PATHS =
@@ -41,7 +42,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
     String path = request.getRequestURI().substring(request.getContextPath().length());
-    return UNAUTHENTICATED_PATHS.contains(path);
+    return HttpMethod.POST.matches(request.getMethod()) && UNAUTHENTICATED_PATHS.contains(path);
   }
 
   @Override

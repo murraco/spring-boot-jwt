@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -34,7 +35,8 @@ public class WebSecurityConfig {
         // Errors are sent with sendError and rendered by Boot's /error endpoint in an ERROR dispatch;
         // blocking that dispatch turns every error into an empty 403.
         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-        .requestMatchers("/users/signin", "/users/signup", "/users/refresh", "/users/logout").permitAll()
+        // POST only: a GET or DELETE on these paths would otherwise reach the admin-only /users/{username}.
+        .requestMatchers(HttpMethod.POST, "/users/signin", "/users/signup", "/users/refresh", "/users/logout").permitAll()
         .requestMatchers("/h2-console/**").permitAll()
         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
         .anyRequest().authenticated());
