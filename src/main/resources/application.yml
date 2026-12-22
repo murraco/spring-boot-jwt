@@ -3,6 +3,9 @@ spring:
     open-in-view: false
   profiles:
     active: dev
+  web:
+    error:
+      include-message: always
 
 security:
   jwt:

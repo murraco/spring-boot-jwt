@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,6 +63,48 @@ class UserControllerTest {
     assertTrue(tokens.get("accessToken").asString().length() > 20, "Expected a JWT access token");
     assertTrue(tokens.get("refreshToken").asString().length() > 20, "Expected a refresh token");
     assertTrue(tokens.get("expiresIn").asLong() > 0, "Expected a positive access token lifetime");
+  }
+
+  @Test
+  void signin_withBadCredentials_returns422() throws Exception {
+    mockMvc.perform(post("/users/signin")
+            .param("username", ADMIN_USER)
+            .param("password", "wrong-password"))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(status().reason("Invalid username/password supplied"));
+  }
+
+  @Test
+  void signin_withoutParameters_returns400() throws Exception {
+    mockMvc.perform(post("/users/signin"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void me_withWrongMethod_returns405() throws Exception {
+    String accessToken = signin().get("accessToken").asString();
+
+    mockMvc.perform(put("/users/me")
+            .header("Authorization", "Bearer " + accessToken))
+        .andExpect(status().isMethodNotAllowed());
+  }
+
+  @Test
+  void signup_withMalformedBody_returns400() throws Exception {
+    mockMvc.perform(post("/users/signup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":"))
+        .andExpect(status().isBadRequest())
+        .andExpect(status().reason("Malformed request body"));
+  }
+
+  @Test
+  void unknownPath_returns404() throws Exception {
+    String accessToken = signin().get("accessToken").asString();
+
+    mockMvc.perform(get("/no-such-endpoint")
+            .header("Authorization", "Bearer " + accessToken))
+        .andExpect(status().isNotFound());
   }
 
   @Test

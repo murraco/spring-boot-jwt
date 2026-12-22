@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
@@ -29,6 +30,9 @@ public class WebSecurityConfig {
     http.csrf(csrf -> csrf.disable());
     http.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
     http.authorizeHttpRequests(auth -> auth
+        // Errors are sent with sendError and rendered by Boot's /error endpoint in an ERROR dispatch;
+        // blocking that dispatch turns every error into an empty 403.
+        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
         .requestMatchers("/users/signin", "/users/signup", "/users/refresh", "/users/logout").permitAll()
         .requestMatchers("/h2-console/**").permitAll()
         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

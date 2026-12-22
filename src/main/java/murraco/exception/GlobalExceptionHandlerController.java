@@ -1,20 +1,16 @@
 package murraco.exception;
 
 import java.io.IOException;
-import java.util.Map;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.boot.web.error.ErrorAttributeOptions;
-import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
-import org.springframework.boot.webmvc.error.ErrorAttributes;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.WebRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,16 +19,6 @@ import org.slf4j.LoggerFactory;
 public class GlobalExceptionHandlerController {
 
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandlerController.class);
-
-  @Bean
-  public ErrorAttributes errorAttributes() {
-    return new DefaultErrorAttributes() {
-      @Override
-      public Map<String, Object> getErrorAttributes(WebRequest webRequest, ErrorAttributeOptions options) {
-        return super.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults().excluding(ErrorAttributeOptions.Include.EXCEPTION));
-      }
-    };
-  }
 
   @ExceptionHandler(CustomException.class)
   public void handleCustomException(HttpServletResponse res, CustomException ex) throws IOException {
@@ -48,6 +34,11 @@ public class GlobalExceptionHandlerController {
     res.sendError(HttpStatus.BAD_REQUEST.value(), message);
   }
 
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public void handleUnreadableBody(HttpServletResponse res) throws IOException {
+    res.sendError(HttpStatus.BAD_REQUEST.value(), "Malformed request body");
+  }
+
   @ExceptionHandler(AccessDeniedException.class)
   public void handleAccessDeniedException(HttpServletResponse res) throws IOException {
     res.sendError(HttpStatus.FORBIDDEN.value(), "Access denied");
@@ -55,6 +46,12 @@ public class GlobalExceptionHandlerController {
 
   @ExceptionHandler(Exception.class)
   public void handleException(HttpServletResponse res, Exception ex) throws IOException {
+    if (ex instanceof ErrorResponse errorResponse) {
+      // Spring MVC's own errors (unknown path, wrong method, missing parameter) keep their status.
+      errorResponse.getHeaders().forEach((name, values) -> values.forEach(value -> res.addHeader(name, value)));
+      res.sendError(errorResponse.getStatusCode().value(), errorResponse.getBody().getDetail());
+      return;
+    }
     log.error("Unhandled exception", ex);
     res.sendError(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Something went wrong");
   }
