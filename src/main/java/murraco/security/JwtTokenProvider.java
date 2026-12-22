@@ -15,6 +15,7 @@ import javax.crypto.SecretKey;
 import lombok.RequiredArgsConstructor;
 import murraco.model.AppUserRole;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -41,6 +42,7 @@ public class JwtTokenProvider {
   private long validityInMilliseconds;
 
   private final MyUserDetails myUserDetails;
+  private final Environment environment;
 
   private static final Logger log = LoggerFactory.getLogger(JwtTokenProvider.class);
 
@@ -49,7 +51,10 @@ public class JwtTokenProvider {
   @PostConstruct
   protected void init() {
     if (secretKey == null || secretKey.isBlank()) {
-      throw new IllegalStateException("JWT signing secret is missing or blank; configure JWT_SECRET before starting the application");
+      // The placeholder default hides whether JWT_SECRET was absent or set to nothing.
+      throw environment.containsProperty("JWT_SECRET")
+          ? InvalidSigningSecretException.blank()
+          : InvalidSigningSecretException.missing();
     }
     try {
       byte[] keyBytes = MessageDigest.getInstance("SHA-256").digest(secretKey.getBytes(StandardCharsets.UTF_8));
