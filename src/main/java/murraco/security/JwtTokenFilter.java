@@ -8,6 +8,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -27,6 +28,9 @@ public class JwtTokenFilter extends OncePerRequestFilter {
    */
   private static final Set<String> UNAUTHENTICATED_PATHS =
       Set.of("/users/signin", "/users/signup", "/users/refresh", "/users/logout");
+
+  /** The scheme named in the WWW-Authenticate header of every 401 (RFC 9110, section 15.5.2). */
+  static final String CHALLENGE = "Bearer";
 
   private final JwtTokenProvider jwtTokenProvider;
 
@@ -52,6 +56,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
       log.debug("JWT authentication failed: {}", ex.getMessage());
       // this is very important, since it guarantees the user is not authenticated at all
       SecurityContextHolder.clearContext();
+      httpServletResponse.setHeader(HttpHeaders.WWW_AUTHENTICATE, CHALLENGE);
       httpServletResponse.sendError(ex.getHttpStatus().value(), ex.getMessage());
       return;
     }

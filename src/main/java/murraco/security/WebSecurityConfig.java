@@ -3,6 +3,7 @@ package murraco.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -37,8 +38,14 @@ public class WebSecurityConfig {
         .requestMatchers("/h2-console/**").permitAll()
         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
         .anyRequest().authenticated());
-    http.exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) ->
-        response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied")));
+    // A request without a valid token is a 401 that names the scheme; 403 is only for a role that is not enough.
+    http.exceptionHandling(ex -> ex
+        .authenticationEntryPoint((request, response, authException) -> {
+          response.setHeader(HttpHeaders.WWW_AUTHENTICATE, JwtTokenFilter.CHALLENGE);
+          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication required");
+        })
+        .accessDeniedHandler((request, response, accessDeniedException) ->
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied")));
     http.addFilterBefore(new JwtTokenFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
     http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
     return http.build();

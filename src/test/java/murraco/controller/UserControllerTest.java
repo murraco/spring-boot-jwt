@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -108,9 +109,11 @@ class UserControllerTest {
   }
 
   @Test
-  void me_withoutToken_returns403() throws Exception {
+  void me_withoutToken_returns401WithBearerChallenge() throws Exception {
     mockMvc.perform(get("/users/me"))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isUnauthorized())
+        .andExpect(status().reason("Authentication required"))
+        .andExpect(header().string("WWW-Authenticate", "Bearer"));
   }
 
   @Test
@@ -295,9 +298,10 @@ class UserControllerTest {
   }
 
   @Test
-  void me_withMalformedToken_returns401() throws Exception {
+  void me_withMalformedToken_returns401WithBearerChallenge() throws Exception {
     mockMvc.perform(get("/users/me")
             .header("Authorization", "Bearer not-a-valid-jwt"))
-        .andExpect(status().isUnauthorized());
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().string("WWW-Authenticate", "Bearer"));
   }
 }

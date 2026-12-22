@@ -69,22 +69,29 @@ class ErrorResponseTest {
   }
 
   @Test
-  void invalidToken_returns401WithMessage() throws Exception {
-    JsonNode body = error(request("/users/me").header("Authorization", "Bearer not-a-valid-jwt"), 401);
+  void invalidToken_returns401WithBearerChallenge() throws Exception {
+    HttpResponse<String> response = send(request("/users/me").header("Authorization", "Bearer not-a-valid-jwt"));
+    JsonNode body = error(response, 401);
     assertEquals("Expired or invalid JWT token", body.get("message").asString());
+    assertEquals("Bearer", response.headers().firstValue("WWW-Authenticate").orElse(null));
   }
 
   @Test
-  void missingToken_returns403WithJsonBody() throws Exception {
-    JsonNode body = error(request("/users/me"), 403);
+  void missingToken_returns401WithBearerChallenge() throws Exception {
+    HttpResponse<String> response = send(request("/users/me"));
+    JsonNode body = error(response, 401);
+    assertEquals("Authentication required", body.get("message").asString());
     assertEquals("/users/me", body.get("path").asString());
+    assertEquals("Bearer", response.headers().firstValue("WWW-Authenticate").orElse(null));
   }
 
   @Test
-  void clientOnAdminEndpoint_returns403WithMessage() throws Exception {
+  void clientOnAdminEndpoint_returns403WithoutChallenge() throws Exception {
     String token = accessToken("client", "client123456");
-    JsonNode body = error(request("/users/admin").header("Authorization", "Bearer " + token), 403);
+    HttpResponse<String> response = send(request("/users/admin").header("Authorization", "Bearer " + token));
+    JsonNode body = error(response, 403);
     assertEquals("Access denied", body.get("message").asString());
+    assertTrue(response.headers().firstValue("WWW-Authenticate").isEmpty(), "A 403 names no scheme");
   }
 
   @Test
