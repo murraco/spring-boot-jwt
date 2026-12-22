@@ -39,7 +39,7 @@ public class WebSecurityConfig {
       auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
       // POST only: a GET or DELETE on these paths would otherwise reach the admin-only /users/{username}.
       auth.requestMatchers(HttpMethod.POST, "/users/signin", "/users/signup", "/users/refresh", "/users/logout").permitAll();
-      auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+      auth.requestMatchers("/v3/api-docs.yaml", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
       if (h2ConsoleEnabled) {
         auth.requestMatchers("/h2-console/**").permitAll();
       }

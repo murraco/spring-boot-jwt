@@ -1,6 +1,7 @@
 package murraco.controller;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,6 +64,17 @@ class UserControllerTest {
   @Test
   void devProfile_registersH2Console() {
     assertTrue(context.containsBean("h2Console"));
+  }
+
+  @Test
+  void apiDocs_arePublicAsJsonAndYaml() throws Exception {
+    mockMvc.perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.info.title").value("JSON Web Token Authentication API"));
+
+    mockMvc.perform(get("/v3/api-docs.yaml"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("title: JSON Web Token Authentication API")));
   }
 
   @Test
