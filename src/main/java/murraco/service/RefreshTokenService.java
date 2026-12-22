@@ -39,7 +39,7 @@ public class RefreshTokenService {
   private final RefreshTokenRepository refreshTokenRepository;
   private final SecureRandom secureRandom = new SecureRandom();
 
-  @Value("${security.jwt.refresh-token.expire-length:604800000}")
+  @Value("${security.jwt.refresh-token.expire-length}")
   private long refreshValidityInMilliseconds;
 
   /** Creates a new refresh token for the user and returns the raw value (never stored). */
