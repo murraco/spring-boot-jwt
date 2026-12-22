@@ -43,13 +43,17 @@ class UserControllerTest {
   /** Signs in and returns the token pair as {accessToken, refreshToken, ...}. */
   private JsonNode signin() throws Exception {
     String body = mockMvc.perform(post("/users/signin")
-            .param("username", ADMIN_USER)
-            .param("password", ADMIN_PASSWORD))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(credentials(ADMIN_USER, ADMIN_PASSWORD)))
         .andExpect(status().isOk())
         .andReturn()
         .getResponse()
         .getContentAsString();
     return objectMapper.readTree(body);
+  }
+
+  private static String credentials(String username, String password) {
+    return "{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password);
   }
 
   private String refreshBody(String refreshToken) throws Exception {
@@ -88,15 +92,34 @@ class UserControllerTest {
   @Test
   void signin_withBadCredentials_returns422() throws Exception {
     mockMvc.perform(post("/users/signin")
-            .param("username", ADMIN_USER)
-            .param("password", "wrong-password"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(credentials(ADMIN_USER, "wrong-password")))
         .andExpect(status().isUnprocessableContent())
         .andExpect(status().reason("Invalid username/password supplied"));
   }
 
   @Test
-  void signin_withoutParameters_returns400() throws Exception {
-    mockMvc.perform(post("/users/signin"))
+  void signin_withoutBody_returns400() throws Exception {
+    mockMvc.perform(post("/users/signin")
+            .contentType(MediaType.APPLICATION_JSON))
+        .andExpect(status().isBadRequest())
+        .andExpect(status().reason("Malformed request body"));
+  }
+
+  @Test
+  void signin_withBlankPassword_returns400() throws Exception {
+    mockMvc.perform(post("/users/signin")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(credentials(ADMIN_USER, "")))
+        .andExpect(status().isBadRequest())
+        .andExpect(status().reason("password: must not be blank"));
+  }
+
+  @Test
+  void signin_withCredentialsInTheQueryString_isNotAccepted() throws Exception {
+    mockMvc.perform(post("/users/signin")
+            .queryParam("username", ADMIN_USER)
+            .queryParam("password", ADMIN_PASSWORD))
         .andExpect(status().isBadRequest());
   }
 

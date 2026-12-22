@@ -14,6 +14,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import murraco.repository.UserRepository;
@@ -44,8 +45,8 @@ class NonDevProfileTest {
     assertEquals(0, userRepository.count());
 
     mockMvc.perform(post("/users/signin")
-            .param("username", "admin")
-            .param("password", "admin123456"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"admin\",\"password\":\"admin123456\"}"))
         .andExpect(status().isUnprocessableContent());
   }
 

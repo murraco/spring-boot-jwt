@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
@@ -28,8 +29,8 @@ class ExpiredTokenTest {
   @Test
   void me_withExpiredToken_returns401WithBearerChallenge() throws Exception {
     String body = mockMvc.perform(post("/users/signin")
-            .param("username", "admin")
-            .param("password", "admin123456"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"admin\",\"password\":\"admin123456\"}"))
         .andExpect(status().isOk())
         .andReturn()
         .getResponse()

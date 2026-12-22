@@ -50,12 +50,15 @@ class ErrorResponseTest {
     return body;
   }
 
+  private HttpRequest.Builder signin(String username, String password) {
+    return request("/users/signin")
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(
+            "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"));
+  }
+
   private String accessToken(String username, String password) throws Exception {
-    HttpResponse<String> response = client.send(
-        request("/users/signin?username=" + username + "&password=" + password)
-            .POST(HttpRequest.BodyPublishers.noBody())
-            .build(),
-        HttpResponse.BodyHandlers.ofString());
+    HttpResponse<String> response = send(signin(username, password));
     return objectMapper.readTree(response.body()).get("accessToken").asString();
   }
 
@@ -103,8 +106,7 @@ class ErrorResponseTest {
 
   @Test
   void badCredentials_return422WithMessage() throws Exception {
-    JsonNode body = error(request("/users/signin?username=admin&password=wrong-password")
-        .POST(HttpRequest.BodyPublishers.noBody()), 422);
+    JsonNode body = error(signin("admin", "wrong-password"), 422);
     assertEquals("Invalid username/password supplied", body.get("message").asString());
     assertEquals("/users/signin", body.get("path").asString());
   }

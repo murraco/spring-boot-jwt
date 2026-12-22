@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,6 +26,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import murraco.dto.AuthResponseDTO;
 import murraco.dto.RefreshRequestDTO;
+import murraco.dto.SigninRequestDTO;
 import murraco.dto.UserDataDTO;
 import murraco.dto.UserResponseDTO;
 import murraco.service.UserService;
@@ -44,12 +44,10 @@ public class UserController {
   @Operation(summary = "Authenticates user and returns an access/refresh token pair")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Token pair issued"),
-      @ApiResponse(responseCode = "400", description = "Missing username or password"),
+      @ApiResponse(responseCode = "400", description = "Missing, blank or malformed credentials"),
       @ApiResponse(responseCode = "422", description = "Invalid username/password supplied")})
-  public AuthResponseDTO login(
-      @Parameter(description = "Username") @RequestParam String username,
-      @Parameter(description = "Password") @RequestParam String password) {
-    return userService.signin(username, password);
+  public AuthResponseDTO login(@Parameter(description = "Credentials") @RequestBody @Valid SigninRequestDTO request) {
+    return userService.signin(request.getUsername(), request.getPassword());
   }
 
   @PostMapping("/signup")
