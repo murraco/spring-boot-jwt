@@ -16,7 +16,7 @@
 		<java.version>17</java.version>
 		<start-class>murraco.JwtAuthServiceApp</start-class>
 		<jjwt.version>0.13.0</jjwt.version>
-		<springdoc.version>3.1.1</springdoc.version>
+		<springdoc.version>3.3.0</springdoc.version>
 		<modelmapper.version>3.2.8</modelmapper.version>
 		<!-- Newer than the Jackson that Boot manages; remove once Boot manages these or newer -->
 		<jackson-bom.version>3.1.10</jackson-bom.version>
@@ -26,7 +26,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.4</version>
+		<version>4.2.1</version>
 		<relativePath />
 	</parent>
 
