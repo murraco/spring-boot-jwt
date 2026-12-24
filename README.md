@@ -48,7 +48,7 @@ Only `POST` requests to `/users/signin`, `/users/signup`, `/users/refresh` and `
 
 ```text
 spring-boot-jwt/
-├── .github/              # CI workflow and Dependabot
+├── .github/              # CI workflow
 ├── .mvn/wrapper/         # Maven wrapper settings
 ├── src/main/java/murraco/
 │   ├── configuration/    # OpenAPI setup, demo users (dev only)
